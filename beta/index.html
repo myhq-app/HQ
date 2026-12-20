@@ -8484,15 +8484,15 @@ babyBox=function(){var c;try{if(blOn()&&!BL.loaded)blLoad();c=blChild()}catch(e)
  var age=c.dob?blAgeTxt(c.dob).replace(/ Months?$/i,' mo').replace(/ Years?$/i,' yr'):'';
  var T=[],nap='';
  if(bbOn('sleep')){if(open)T.push('<div class="b2t s"><small>Asleep</small><b>'+H.dur(now-new Date(open.at))+'</b><span>since '+blT(open.at)+'</span></div>');
-  else if(ls){T.push('<div class="b2t s"><small>Woke up</small><b>'+H.ago(now-new Date(ls.end))+'</b><span>'+blT(ls.end)+' · '+H.dur(new Date(ls.end)-new Date(ls.at))+(blSleepName(ls)==='Nap'?' nap':' sleep')+'</span></div>');nap=H.napTxt(c,ls)}
-  else T.push('<div class="b2t s"><small>Woke up</small><b>—</b><span>No sleep logged yet</span></div>')}
+  else if(ls){T.push('<div class="b2t s"><small>Awake</small><b>'+H.dur(now-new Date(ls.end))+'</b><span>since '+blT(ls.end)+' · '+H.dur(new Date(ls.end)-new Date(ls.at))+(blSleepName(ls)==='Nap'?' nap':' sleep')+'</span></div>');nap=H.napTxt(c,ls)}
+  else T.push('<div class="b2t s"><small>Awake</small><b>—</b><span>No sleep logged yet</span></div>')}
  if(bbOn('feed')){if(lf){var u=lf.kind==='bottle'?(lf.amt?lf.amt+' oz':'Bottle'):lf.kind==='nurse'?'Nursing'+(lf.amt?' '+lf.amt+' min':''):'Solids';T.push('<div class="b2t f"><small>Last fed</small><b>'+H.ago(now-new Date(lf.at))+'</b><span>'+blT(lf.at)+' · '+esc(u)+'</span></div>')}
   else T.push('<div class="b2t f"><small>Last fed</small><b>—</b><span>Nothing logged yet</span></div>')}
  var B=[];if(bbOn('sleep'))B.push('<button type="button" data-bb="sleep" class="s'+(open?' wk':'')+'">'+(open?IC.sun+'Woke Up':IC.moon+'Fell Asleep')+'</button>');
  if(bbOn('feed'))B.push('<button type="button" data-bb="open" data-k="feed" class="f">'+IC.bot+'Bottle</button>');
  if(bbOn('diaper'))B.push('<button type="button" data-bb="open" data-k="diaper" class="d">Diaper</button>');
  var Q='';if(bbOn('feed')){var lb=rows.find(function(r){return r.kind==='bottle'&&r.amt}),m=lb?Math.round(+lb.amt):5;m=Math.max(2,Math.min(10,m));Q='<div class="b2qz"><span>Quick</span>'+[m-1,m,m+1].map(function(n){return '<button type="button" data-bb="qoz" data-v="'+n+'" class="'+(lb&&+lb.amt===n?'on':'')+'" aria-label="Log a '+n+' ounce bottle now">'+n+' oz</button>'}).join('')+'</div>'}
- return '<section class="bbox b2box"><button type="button" class="b2bn" data-tab="baby" aria-label="Open '+esc(c.name)+'’s log"><i class="av">'+esc(c.name.charAt(0).toUpperCase())+'</i><b>'+esc(c.name)+'</b>'+(age?'<small>'+esc(age)+'</small>':'')+(nap?'<span class="b2hn">'+nap+'</span>':'')+'<em aria-hidden="true">›</em></button>'+
+ var SL=bbOn('sleep')?(open?' slp':' awk'):'';return '<section class="bbox b2box'+SL+'"><button type="button" class="b2bn" data-tab="baby" aria-label="Open '+esc(c.name)+'’s log"><i class="av">'+esc(c.name.charAt(0).toUpperCase())+'</i><b>'+esc(c.name)+'</b>'+(age?'<small>'+esc(age)+'</small>':'')+(SL?'<span class="b2st">'+(open?'☾ Asleep':'☀ Awake')+'</span>':'')+(nap?'<span class="b2hn">'+nap+'</span>':'')+'<em aria-hidden="true">›</em></button>'+
   (T.length?'<div class="b2ti'+(T.length===1?' one':'')+'">'+T.join('')+'</div>':'')+''+
   (B.length?'<div class="b2bt n'+B.length+'">'+B.join('')+'</div>':'')+Q+blSheet(c)+'</section>'}catch(e){try{(S.errlog=S.errlog||[]).push('b2box '+e.message)}catch(_){}return old()}};
 })();
@@ -9463,7 +9463,7 @@ document.addEventListener('touchend',function(){if(!on)return;on=false;var fire=
  if(fire){if(pend||psafe())go();else if(el){el.textContent='Finish what you are typing first'+(window.__psWhy?' ('+window.__psWhy+')':'');setTimeout(function(){el.style.opacity=0},1800)}}},{passive:true});
 })();
 try{var rs=JSON.parse(sessionStorage.getItem('hq.rs')||'null');if(rs){sessionStorage.removeItem('hq.rs');setTimeout(function(){try{(rs.open||[]).forEach(function(k){WOPEN.add(k)});if(rs.tab&&typeof tab!=='undefined')tab=rs.tab;render();window.scrollTo(0,rs.y||0)}catch(e){}},800)}}catch(e){}
-})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/3 9:07pm</div><style id="shopxcss">
+})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/20 10:00am</div><style id="shopxcss">
 #wmsheet .wmbuy{font-weight:700;font-size:13.5px;color:var(--a);margin-top:1px}
 #wmsheet .wmneed{font-size:12px;color:var(--mut);margin-top:1px;line-height:1.3}
 #wmsheet .wmpg{height:6px;border-radius:3px;background:color-mix(in srgb,var(--a) 14%,transparent);overflow:hidden;margin:0 0 4px}
@@ -9629,6 +9629,17 @@ setTimeout(run,4000);if(typeof render==='function'){var R0=render;render=functio
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ched .chday');if(!b)return;e.preventDefault();e.stopPropagation();var on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)},true);
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches||!t.matches('.ched[data-ed="c"] select[data-f="rep"]'))return;var d=t.closest('.ched').querySelector('.chdys');if(d)d.hidden=t.value!=='days'},true);
 </script>
+<style id="b2state">
+html body #view .bbox.b2box.slp,html body.st-glam.pal-mn #view .bbox.b2box.slp,html body:not(.pal-mn) #view .bbox.b2box.slp{background:color-mix(in srgb,#8d9bcf 16%,var(--card))!important;border-color:color-mix(in srgb,#8d9bcf 40%,var(--card))!important}
+html body #view .bbox.b2box.awk,html body.st-glam.pal-mn #view .bbox.b2box.awk,html body:not(.pal-mn) #view .bbox.b2box.awk{background:color-mix(in srgb,#f2cf7c 18%,var(--card))!important;border-color:color-mix(in srgb,#e8c27a 45%,var(--card))!important}
+.b2box .b2st{flex:none;font:700 10.5px var(--bf,Figtree),system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;color:#fff;margin-left:6px}
+.b2box.slp .b2st{background:#5b6597}.b2box .b2bn>b,.b2box .b2bn>small{white-space:nowrap;flex:none}.b2box .b2bn .b2hn{min-width:0}.b2box.awk .b2st{background:#d9a23a}
+.b2box.slp .b2t.s{background:#5b6597!important;color:#fff!important}.b2box.slp .b2t.s *{color:#fff!important}
+.b2box.awk .b2t.s{background:color-mix(in srgb,#f0cf7f 60%,var(--card))!important;color:#6f5216!important}.b2box.awk .b2t.s *{color:#6f5216!important}
+html body .b2box.slp .b2bt .s,html body .b2box.awk .b2bt .s{background:var(--card)!important}
+html body .b2box.slp .b2bt .s{box-shadow:inset 0 0 0 1.5px #e8c27a!important;color:#8a6a2a!important}
+html body .b2box.awk .b2bt .s{box-shadow:inset 0 0 0 1.5px #b9c0e0!important;color:#555d80!important}
+</style>
 <script>/* Keep photos on screen when the page redraws (Nov 23). The phone paints a brand-new photo a moment late, so
    the colored placeholder flashed. After each redraw, the photo that was already showing is put back in place. */
 (function(){var _r=render;render=function(){var old={};try{document.querySelectorAll('#view img,#rxo img').forEach(function(i){if(i.complete&&i.naturalWidth){var k=i.getAttribute('src');(old[k]=old[k]||[]).push(i)}})}catch(_){}
