@@ -8389,8 +8389,8 @@ function napTxt(c,ls){try{var ww=blWW(c.dob);if(!ww||!ls)return '';var end=new D
 function glance(c,rows){var now=Date.now(),open=rows.find(function(r){return r.kind==='sleep'&&!r.end}),ls=rows.find(function(r){return r.kind==='sleep'&&r.end&&blMiss(r)!=='e'}),lf=rows.find(function(r){return r.kind==='bottle'||r.kind==='nurse'||r.kind==='solid'});
  var L,R,nap='';
  if(!bbOn('sleep'))L='';
- else if(open)L='<div class="b2c"><div class="b2l">'+IC.moon+'Asleep</div><div class="b2v">'+dur(now-new Date(open.at))+'</div><div class="b2sub">'+blSleepName(open)+' since '+blT(open.at)+'</div></div>';
- else if(ls){var nm=blSleepName(ls)==='Nap'?' nap':' sleep';L='<div class="b2c"><div class="b2l">'+IC.sun+'Woke up</div><div class="b2v">'+ago(now-new Date(ls.end))+'</div><div class="b2sub">'+blT(ls.end)+' · '+dur(new Date(ls.end)-new Date(ls.at))+nm+'</div></div>';nap=napTxt(c,ls)}
+ else if(open)L='<div class="b2c b2tap" role="button" tabindex="0" data-bb="edit" data-id="'+esc(open.id)+'"><div class="b2l">'+IC.moon+'Asleep<span class="b2ed">Edit</span></div><div class="b2v">'+dur(now-new Date(open.at))+'</div><div class="b2sub">'+blSleepName(open)+' since '+blT(open.at)+'</div></div>';
+ else if(ls){var nm=blSleepName(ls)==='Nap'?' nap':' sleep';L='<div class="b2c b2tap" role="button" tabindex="0" data-bb="edit" data-id="'+esc(ls.id)+'"><div class="b2l">'+IC.sun+'Woke up<span class="b2ed">Edit</span></div><div class="b2v">'+ago(now-new Date(ls.end))+'</div><div class="b2sub">'+blT(ls.end)+' · '+dur(new Date(ls.end)-new Date(ls.at))+nm+'</div></div>';nap=napTxt(c,ls)}
  else L='<div class="b2c"><div class="b2l">'+IC.sun+'Woke up</div><div class="b2v">—</div><div class="b2sub">Tap Fell Asleep when she goes down</div></div>';
  if(lf){var u=lf.kind==='bottle'?(lf.amt?lf.amt+' oz':'Bottle'):lf.kind==='nurse'?('Nursing'+(lf.amt?' '+lf.amt+' min':'')):'Solids';R='<div class="b2c"><div class="b2l">'+IC.bot+'Last fed</div><div class="b2v">'+ago(now-new Date(lf.at))+'</div><div class="b2sub">'+blT(lf.at)+' · '+esc(u)+'</div></div>'}
  else R=bbOn('feed')?'<div class="b2c"><div class="b2l">'+IC.bot+'Last fed</div><div class="b2v">—</div><div class="b2sub">Nothing logged yet</div></div>':'';
@@ -8404,12 +8404,12 @@ function today(rows){var t0=new Date();t0.setHours(0,0,0,0);var sl=0,naps=0,oz=0
  if(bbOn('diaper'))c.push('<div><b>'+dp+'</b><small>'+(dp===1?'diaper':'diapers')+'</small></div>');
  return c.length?'<div class="b2h"><h3 class="m">Today so far</h3></div><div class="b2td'+(c.length>3?' n4':'')+'">'+c.join('')+'</div>':''}
 function row(r){var k=r.kind,ms=blMiss(r),cls='',dot='',ti='',b='',sm='';
- if(k==='sleep'){cls=' zz';dot='z';var nm=blSleepName(r);if(ms==='s'){ti='?';b=nm;sm='until '+blT(r.end||r.at)}else if(ms==='e'){ti=blT(r.at);b=nm;sm='wake time missing'}else{ti=blT(r.at);b=nm+' · '+(r.end?dur(new Date(r.end)-new Date(r.at)):dur(Date.now()-new Date(r.at))+' so far');sm=r.end?'until '+blT(r.end):'still asleep'}}
+ if(k==='sleep'){cls=' zz';dot='z';var nm=blSleepName(r);if(ms==='s'){ti='?';b=nm;sm='until '+blT(r.end||r.at)}else if(ms==='e'){ti=blT(r.at);b=nm;sm='wake time missing'}else{ti=blT(r.at);b=nm+' · '+(r.end?dur(new Date(r.end)-new Date(r.at)):dur(Date.now()-new Date(r.at))+' so far');sm=r.end?'until '+blT(r.end):'still asleep';if(r.end&&blDay(r.at)!==blDay(r.end))sm='started '+new Date(r.at).toLocaleDateString('en-US',{weekday:'short'})+' · '+sm}}
  else{var x=blRowTxt(r);ti=blT(r.at);b=x.d;dot=k==='bottle'||k==='nurse'||k==='solid'?'f':k==='diaper'?'d':k==='med'?'m':''}
  return '<button type="button" class="b2e'+cls+'" data-bb="edit" data-id="'+esc(r.id)+'"><span class="tm">'+ti+'</span><span class="dt"><i class="'+dot+'"></i></span><span class="tx"><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</span>'+(ms?'<em class="fx">'+(ms==='s'?'Add start':'Add wake')+'</em>':(r.by&&blKidsBy()?'<span class="by">'+esc(r.by)+'</span>':''))+'</button>'}
 function blKidsBy(){return blOn()}
 function log(rows){if(!rows.length)return '<div class="b2h"><h3>Today</h3></div><div class="b2tl"><p class="b2none">Nothing logged yet. Tap a button above.</p></div>';
- var days=[];rows.forEach(function(r){var d=blDay(r.at),g=days.find(function(x){return x.d===d});if(!g)days.push(g={d:d,r:[]});g.r.push(r)});
+ var days=[],kt=function(r){return r.kind==='sleep'&&r.end&&blMiss(r)!=='e'?r.end:r.at};rows=rows.slice().sort(function(a,b){return String(kt(b)).localeCompare(String(kt(a)))});rows.forEach(function(r){var d=blDay(kt(r)),g=days.find(function(x){return x.d===d});if(!g)days.push(g={d:d,r:[]});g.r.push(r)});
  if(days[0].d!=='Today')days.unshift({d:'Today',r:[]});
  var i=Math.max(0,Math.min(BL.dix,days.length-1)),g=days[i],N=6,show=BL.dall?g.r:g.r.slice(0,N);
  var nv='<span class="nv">'+(i+1<days.length?'<button type="button" data-bb="dnav" data-n="1">‹ '+esc(days[i+1].d.split(',')[0])+'</button>':'')+(i>0?'<button type="button" data-bb="dnav" data-n="-1">'+esc(days[i-1].d.split(',')[0])+' ›</button>':'')+'</span>';
@@ -8431,6 +8431,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(a==='qoz'){var now=Date.now();if(now-lastQ<2500)return;lastQ=now;var c=blChild();if(!c)return;var v=+b.dataset.v;BL.sheet=null;BL.dix=0;blAdd({child:c.name,kind:'bottle',at:new Date().toISOString(),amt:v});try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}toast('Logged a '+v+' oz bottle. Tap it in the log to change it.')}},true);
 })();
 </script>
+<style id="b2tapcss">.b2c.b2tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.b2c.b2tap:active{opacity:.7}.b2c .b2ed{margin-left:auto;font:600 11px var(--bf,Figtree),system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--mut,#9a8a86);border:1px solid currentColor;border-radius:99px;padding:1px 8px;opacity:.75}.b2c .b2l{display:flex;align-items:center}</style>
 <style id="b2box">
 html body .bbox.b2box{padding:13px 13px 12px!important}
 html body #view .bbox.b2box,html body.st-glam.pal-mn #view .bbox.b2box{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:18px!important}
@@ -9463,7 +9464,7 @@ document.addEventListener('touchend',function(){if(!on)return;on=false;var fire=
  if(fire){if(pend||psafe())go();else if(el){el.textContent='Finish what you are typing first'+(window.__psWhy?' ('+window.__psWhy+')':'');setTimeout(function(){el.style.opacity=0},1800)}}},{passive:true});
 })();
 try{var rs=JSON.parse(sessionStorage.getItem('hq.rs')||'null');if(rs){sessionStorage.removeItem('hq.rs');setTimeout(function(){try{(rs.open||[]).forEach(function(k){WOPEN.add(k)});if(rs.tab&&typeof tab!=='undefined')tab=rs.tab;render();window.scrollTo(0,rs.y||0)}catch(e){}},800)}}catch(e){}
-})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/20 10:00am</div><style id="shopxcss">
+})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/23 8:13am</div><style id="shopxcss">
 #wmsheet .wmbuy{font-weight:700;font-size:13.5px;color:var(--a);margin-top:1px}
 #wmsheet .wmneed{font-size:12px;color:var(--mut);margin-top:1px;line-height:1.3}
 #wmsheet .wmpg{height:6px;border-radius:3px;background:color-mix(in srgb,var(--a) 14%,transparent);overflow:hidden;margin:0 0 4px}
