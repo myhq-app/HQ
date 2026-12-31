@@ -7522,5 +7522,19 @@ html body #view .kdx2{font-style:normal;font-weight:700;color:var(--a)}
  },true);
 })();
 </script>
+<script>/* Keep alerts reaching this phone (Dec 31). iPhones can quietly switch their alert address; tell the server the current one each time the app opens, and drop the old one. */
+(function(){var last=0;
+async function sync(){try{if(Date.now()-last<6*36e5)return;if(typeof SBS==='undefined'||!SBS||!SBS.id)return;if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;
+ var reg=await navigator.serviceWorker.getRegistration();var sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;last=Date.now();
+ var j=sub.toJSON(),old='';try{old=localStorage.getItem('hq.pushep')||''}catch(_){}
+ await sbReq('push_subs','POST','?on_conflict=endpoint',{user_id:SBS.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Chicago',prefs:nfP()},{Prefer:'resolution=merge-duplicates,return=minimal'});
+ if(old&&old!==j.endpoint){try{await sbReq('push_subs','DELETE','?endpoint=eq.'+encodeURIComponent(old))}catch(_){}}
+ try{localStorage.setItem('hq.pushep',j.endpoint)}catch(_){}
+}catch(e){last=0;try{(S.errlog=S.errlog||[]).push('psync '+(e&&e.message||e))}catch(_){}}}
+setTimeout(sync,4000);setTimeout(sync,15000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(sync,1500)});
+window.__psync=function(){last=0;return sync()};
+})();
+</script>
 </body>
 </html>

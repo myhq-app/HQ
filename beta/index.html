@@ -9464,7 +9464,7 @@ document.addEventListener('touchend',function(){if(!on)return;on=false;var fire=
  if(fire){if(pend||psafe())go();else if(el){el.textContent='Finish what you are typing first'+(window.__psWhy?' ('+window.__psWhy+')':'');setTimeout(function(){el.style.opacity=0},1800)}}},{passive:true});
 })();
 try{var rs=JSON.parse(sessionStorage.getItem('hq.rs')||'null');if(rs){sessionStorage.removeItem('hq.rs');setTimeout(function(){try{(rs.open||[]).forEach(function(k){WOPEN.add(k)});if(rs.tab&&typeof tab!=='undefined')tab=rs.tab;render();window.scrollTo(0,rs.y||0)}catch(e){}},800)}}catch(e){}
-})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/31 1:39pm</div><style id="shopxcss">
+})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/31 1:58pm</div><style id="shopxcss">
 #wmsheet .wmbuy{font-weight:700;font-size:13.5px;color:var(--a);margin-top:1px}
 #wmsheet .wmneed{font-size:12px;color:var(--mut);margin-top:1px;line-height:1.3}
 #wmsheet .wmpg{height:6px;border-radius:3px;background:color-mix(in srgb,var(--a) 14%,transparent);overflow:hidden;margin:0 0 4px}
@@ -9683,6 +9683,20 @@ document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d
 .stovl .w.ma{background:#e7e3f3;color:#4b4180}.stovl .w.me{background:#f7e1e6;color:#8a3a50}.stovl .w.ki{background:#f3eadb;color:#7a5a24}.stovl .w.st{background:#e4eef0;color:#2f5961}
 body.pal-mn .stovc.ok,body.dk .stovc.ok{background:rgba(255,255,255,.08);color:inherit}
 </style>
+<script>/* Keep alerts reaching this phone (Dec 31). iPhones can quietly switch their alert address; tell the server the current one each time the app opens, and drop the old one. */
+(function(){var last=0;
+async function sync(){try{if(Date.now()-last<6*36e5)return;if(typeof SBS==='undefined'||!SBS||!SBS.id)return;if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;
+ var reg=await navigator.serviceWorker.getRegistration();var sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;last=Date.now();
+ var j=sub.toJSON(),old='';try{old=localStorage.getItem('hq.pushep')||''}catch(_){}
+ await sbReq('push_subs','POST','?on_conflict=endpoint',{user_id:SBS.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Chicago',prefs:nfP()},{Prefer:'resolution=merge-duplicates,return=minimal'});
+ if(old&&old!==j.endpoint){try{await sbReq('push_subs','DELETE','?endpoint=eq.'+encodeURIComponent(old))}catch(_){}}
+ try{localStorage.setItem('hq.pushep',j.endpoint)}catch(_){}
+}catch(e){last=0;try{(S.errlog=S.errlog||[]).push('psync '+(e&&e.message||e))}catch(_){}}}
+setTimeout(sync,4000);setTimeout(sync,15000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(sync,1500)});
+window.__psync=function(){last=0;return sync()};
+})();
+</script>
 <script>/* Keep photos on screen when the page redraws (Nov 23). The phone paints a brand-new photo a moment late, so
    the colored placeholder flashed. After each redraw, the photo that was already showing is put back in place. */
 (function(){var _r=render;render=function(){var old={};try{document.querySelectorAll('#view img,#rxo img').forEach(function(i){if(i.complete&&i.naturalWidth){var k=i.getAttribute('src');(old[k]=old[k]||[]).push(i)}})}catch(_){}
