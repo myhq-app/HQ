@@ -9464,7 +9464,7 @@ document.addEventListener('touchend',function(){if(!on)return;on=false;var fire=
  if(fire){if(pend||psafe())go();else if(el){el.textContent='Finish what you are typing first'+(window.__psWhy?' ('+window.__psWhy+')':'');setTimeout(function(){el.style.opacity=0},1800)}}},{passive:true});
 })();
 try{var rs=JSON.parse(sessionStorage.getItem('hq.rs')||'null');if(rs){sessionStorage.removeItem('hq.rs');setTimeout(function(){try{(rs.open||[]).forEach(function(k){WOPEN.add(k)});if(rs.tab&&typeof tab!=='undefined')tab=rs.tab;render();window.scrollTo(0,rs.y||0)}catch(e){}},800)}}catch(e){}
-})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/23 8:13am</div><style id="shopxcss">
+})()</script><div style="position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:99999;background:#b4532a;color:#fff;font:700 9px system-ui;letter-spacing:.08em;padding:1px 8px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.85">BETA 12/31 1:39pm</div><style id="shopxcss">
 #wmsheet .wmbuy{font-weight:700;font-size:13.5px;color:var(--a);margin-top:1px}
 #wmsheet .wmneed{font-size:12px;color:var(--mut);margin-top:1px;line-height:1.3}
 #wmsheet .wmpg{height:6px;border-radius:3px;background:color-mix(in srgb,var(--a) 14%,transparent);overflow:hidden;margin:0 0 4px}
@@ -9640,6 +9640,48 @@ html body #view .bbox.b2box.awk,html body.st-glam.pal-mn #view .bbox.b2box.awk,h
 html body .b2box.slp .b2bt .s,html body .b2box.awk .b2bt .s{background:var(--card)!important}
 html body .b2box.slp .b2bt .s{box-shadow:inset 0 0 0 1.5px #e8c27a!important;color:#8a6a2a!important}
 html body .b2box.awk .b2bt .s{box-shadow:inset 0 0 0 1.5px #b9c0e0!important;color:#555d80!important}
+</style>
+<script>/* Study cards: calendar overlap tag (Dec 31). Compares the soonest group's check-in stays and return visits with everything on the family calendar. Heads-up only; never changes whether a study fits. */
+(function(){if(typeof stCard!=='function')return;
+var MO={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mk(mo,dy){var n=new Date();n.setHours(0,0,0,0);var d=new Date(n.getFullYear(),MO[mo],+dy);if(d<new Date(+n-45*864e5))d.setFullYear(d.getFullYear()+1);return d}
+function days(x){var pl;try{pl=stPlan(x)}catch(e){return []}var g=(pl.groups||[])[0];if(!g)return [];var out={};
+ g.l.forEach(function(t){t=String(t);var m=t.match(/([A-Z][a-z]{2}) (\d{1,2})\s*[–-]\s*(?:([A-Z][a-z]{2}) )?(\d{1,2})/);
+  if(m&&MO[m[1]]!=null){var a=mk(m[1],m[2]),b=mk(m[3]||m[1],m[4]);if(b<a)b.setFullYear(b.getFullYear()+1);if((b-a)/864e5>40)return;for(var d=new Date(a);d<=b;d.setDate(d.getDate()+1))out[iso(d)]=1;return}
+  m=t.match(/([A-Z][a-z]{2}) (\d{1,2})/);if(m&&MO[m[1]]!=null)out[iso(mk(m[1],m[2]))]=1});
+ return Object.keys(out).sort()}
+function t12(t){var m=String(t||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return t;var h=+m[1];return (h%12||12)+(m[2]==='00'?'':':'+m[2])+(h>=12?'pm':'am')}
+function nm(x){return String(x.title||'').replace(/\s*\(.*$/,'').trim().toLowerCase()}
+var CACHE={};
+function hits(x){var ds=days(x);if(!ds.length)return null;var k=x.id+'|'+ds.join(',')+'|'+(S.events||[]).length;if(CACHE[k])return CACHE[k];
+ var me=nm(x),m={};ds.forEach(function(d){var ev=[];try{ev=evOn(d)}catch(e){}ev.forEach(function(e){var c=e.ccat||e.cat||'';if(c==='Holidays'||c==='Bills'||e.hol)return;var tl=String(e.title||'').toLowerCase();if(me&&me.length>2&&tl.indexOf(me)>=0)return;var id=e.id||e.title;var r=m[id]||(m[id]={e:e,a:d,b:d});if(d<r.a)r.a=d;if(d>r.b)r.b=d})});
+ var l=Object.keys(m).map(function(k){return m[k]}).sort(function(p,q){return p.a.localeCompare(q.a)});return CACHE[k]=l}
+function fd(s){var d=new Date(s+'T12:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function rng(r){if(r.a===r.b)return fd(r.a);var A=new Date(r.a+'T12:00'),B=new Date(r.b+'T12:00');return A.getMonth()===B.getMonth()?fd(r.a)+'–'+B.getDate():fd(r.a)+' – '+fd(r.b)}
+function who(e){var c=e.ccat||e.cat||'';var t=String(e.title||'');if(/\bmas(on)?\b/i.test(t))return ['Mason','ma'];if(c==='Kids')return ['Kids','ki'];if(c==='Me')return ['Me','me'];if(c==='Studies')return ['Study','st'];return [c||'Family','ot']}
+function tag(x,pi){var l=hits(x);if(!l)return '';var od='ov:'+x.id+':'+(pi==null?'a':pi);
+ if(!l.length)return '<span class="stovc ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 15l2 2 4-4"/></svg>Calendar clear</span>';
+ return '<details class="stov" data-od="'+od+'"'+(WOPEN.has(od)?' open':'')+'><summary class="stovc bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg>'+l.length+' calendar '+(l.length===1?'overlap':'overlaps')+'<i>›</i></summary><div class="stovl">'+l.map(function(r){var w=who(r.e);return '<div><span class="d">'+esc(rng(r))+'</span><span class="t">'+esc(r.e.title||'')+(r.e.time?' · '+esc(t12(r.e.time)):'')+'</span><span class="w '+w[1]+'">'+esc(w[0])+'</span></div>'}).join('')+'</div></details>'}
+var old=stCard;stCard=function(x,e,pi,hid){var h=old.apply(this,arguments);try{var t=tag(x,pi);if(t){var i=h.indexOf('<div class="chips">');if(i>=0){var j=h.indexOf('</div>',i);h=h.slice(0,j+6)+'<div class="stovw">'+t+'</div>'+h.slice(j+6)}}}catch(err){try{(S.errlog=S.errlog||[]).push('stov '+err.message)}catch(_){}}return h};
+window.__stov={days:days,hits:hits};
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d.matches('details.stov')){if(d.open)WOPEN.add(d.dataset.od);else WOPEN.delete(d.dataset.od)}},true);
+})();
+</script>
+<style id="stovcss">
+.stovw{margin-top:8px}
+.stov>summary{list-style:none}.stov>summary::-webkit-details-marker{display:none}
+.stovc{display:inline-flex;align-items:center;gap:5px;font:500 12px var(--bf,Figtree),system-ui,sans-serif;padding:4px 11px;border-radius:99px;cursor:default;letter-spacing:0;text-transform:none}
+.stovc svg{width:14px;height:14px;flex:none}
+.stovc.ok{background:#f1ebe5;color:#6d5a52}
+.stovc.bad{background:#fbe6e3;color:#9a3f3a;border:1px solid #efc6c0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stovc.bad i{font-style:normal;transition:transform .15s;display:inline-block}.stov[open] .stovc.bad i{transform:rotate(90deg)}
+.stovl{margin-top:8px;border-top:1px solid var(--line,#ecdcd2);padding-top:4px}
+.stovl>div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;line-height:1.3}
+.stovl .d{width:74px;flex:none;color:var(--mut,#8c7670)}.stovl .t{flex:1;min-width:0}
+.stovl .w{flex:none;font-size:11px;padding:2px 8px;border-radius:99px;background:#f3eadb;color:#7a5a24}
+.stovl .w.ma{background:#e7e3f3;color:#4b4180}.stovl .w.me{background:#f7e1e6;color:#8a3a50}.stovl .w.ki{background:#f3eadb;color:#7a5a24}.stovl .w.st{background:#e4eef0;color:#2f5961}
+body.pal-mn .stovc.ok,body.dk .stovc.ok{background:rgba(255,255,255,.08);color:inherit}
 </style>
 <script>/* Keep photos on screen when the page redraws (Nov 23). The phone paints a brand-new photo a moment late, so
    the colored placeholder flashed. After each redraw, the photo that was already showing is put back in place. */
